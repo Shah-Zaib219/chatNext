@@ -9,6 +9,7 @@
 
 import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
+import 'package:chat_nest/modules/auth/login/login_controller.dart';
 import 'package:chat_nest/modules/auth/signup/signup_view.dart';
 import 'package:chat_nest/modules/home/home_view.dart';
 import 'package:chat_nest/widgets/custom_widgets/custom_button.dart';
@@ -16,22 +17,21 @@ import 'package:chat_nest/widgets/custom_widgets/custom_input_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class LoginView extends StatelessWidget {
+class LoginView extends GetView<LoginController> {
   LoginView({super.key});
 
-  // static: local fields instead of LoginController
-  final formKey = GlobalKey<FormState>();
-  final emailCtrl = TextEditingController();
-  final passwordCtrl = TextEditingController();
+
 
   @override
   Widget build(BuildContext context) {
+final controller = Get.find<LoginController>();
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Form(
-            key: formKey,
+            key: controller.LoginForm,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -45,14 +45,14 @@ class LoginView extends StatelessWidget {
                     style: AppTextStyles.caption),
                 const SizedBox(height: 32),
                 CustomTextField(
-                  controller: emailCtrl,
+                  controller: controller.emailctrl,
                   hint: 'Email address',
                   icon: Icons.mail_outline,
                   keyboard: TextInputType.emailAddress,
                 ),
                 const SizedBox(height: 16),
                 CustomTextField(
-                  controller: passwordCtrl,
+                  controller: controller.passwordctrl,
                   hint: 'Password',
                   icon: Icons.lock_outline,
                   obscure: true,
