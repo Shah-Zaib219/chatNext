@@ -21,7 +21,7 @@ Future<void>  main() async{
       debugShowCheckedModeBanner: false,
       title: 'ChatNest',
      theme: AppTheme.light,
-      initialRoute:  AppRoutes.login,
+      initialRoute: AppRoutes.splash,
       getPages: AppPages.pages,
     );
   }

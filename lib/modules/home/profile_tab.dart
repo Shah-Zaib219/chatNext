@@ -9,7 +9,8 @@
 
 import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
-import 'package:chat_nest/modules/auth/login/login_view.dart';
+import 'package:chat_nest/app/routes/app_routes.dart';
+import 'package:chat_nest/data/services/auth_service.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -56,8 +57,11 @@ class ProfileTab extends StatelessWidget {
                   leading: const Icon(Icons.logout, color: AppColors.error),
                   title: const Text('Log out',
                       style: TextStyle(color: AppColors.error)),
-                  // static: go back to Login
-                  onTap: () => Get.offAll(() => LoginView()),
+                  // Firebase se logout, phir Login screen
+                  onTap: () async {
+                    await AuthService.instance.logout();
+                    Get.offAllNamed(AppRoutes.login);
+                  },
                 ),
               ],
             ),
