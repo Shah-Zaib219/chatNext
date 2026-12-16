@@ -29,7 +29,7 @@ class NotificationsView extends StatelessWidget {
       appBar: AppBar(title: const Text('Notifications')),
       body: ListView.separated(
         itemCount: dummyUnread.length,
-        separatorBuilder: (_, __) => const Divider(height: 0, indent: 80),
+        separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
         itemBuilder: (context, i) {
           final item = dummyUnread[i];
           final String name = item['name'];
@@ -90,7 +90,7 @@ class NotificationsView extends StatelessWidget {
 //         }
 //         return ListView.separated(
 //           itemCount: list.length,
-//           separatorBuilder: (_, __) => const Divider(height: 0, indent: 80),
+//           separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
 //           itemBuilder: (context, i) {
 //             final chat = list[i];
 //             final user = controller.userById(chat.otherUserId(controller.myId));

@@ -33,7 +33,7 @@ class ChatView extends StatelessWidget {
       appBar: AppBar(title: const Text('Chats')),
       body: ListView.separated(
         itemCount: dummyChats.length,
-        separatorBuilder: (_, __) => const Divider(height: 0, indent: 80),
+        separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
         itemBuilder: (context, i) {
           final chat = dummyChats[i];
           final String name = chat['name'];
@@ -132,7 +132,7 @@ class ChatView extends StatelessWidget {
 //         }
 //         return ListView.separated(
 //           itemCount: list.length,
-//           separatorBuilder: (_, __) => const Divider(height: 0, indent: 80),
+//           separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
 //           itemBuilder: (context, i) {
 //             final chat = list[i];
 //             final user = controller.userById(chat.otherUserId(controller.myId));
