@@ -42,8 +42,8 @@ class AuthService {
     );
     await _usersRef.doc(uid).set(user.toMap());
 
-    // 3. TODO (SQLite): yahan user ko local database mein save karein
-    // await LocalDbService.instance.saveUser(user);
+    // 3. SQLite mein bhi save karo
+    await LocalDbService.instance.saveUser(user);
     return user;
   }
 
@@ -80,14 +80,10 @@ class AuthService {
         lastSeen: now,
       );
       await _usersRef.doc(uid).set(user.toMap());
-
-
-      await LocalDbService.instance.saveUser(user);
-      return user;
     }
 
-    // 3. TODO (SQLite): yahan user ko local database mein save karein
-    // await LocalDbService.instance.saveUser(user);
+    // 3. SQLite mein bhi save karo
+    await LocalDbService.instance.saveUser(user);
     return user;
   }
 
@@ -95,29 +91,27 @@ class AuthService {
   Future<void> logout() async {
     final uid = currentUid;
     if (uid != null) {
-      await _usersRef.doc(uid).update({
-        'isOnline': false,
-        'lastSeen': DateTime.now().millisecondsSinceEpoch,
-      });
+      try {
+        // Internet na ho to 3 second baad aage barho, logout na ruke
+        await _usersRef.doc(uid).update({
+          'isOnline': false,
+          'lastSeen': DateTime.now().millisecondsSinceEpoch,
+        }).timeout(const Duration(seconds: 3));
+      } catch (_) {
+        // Status update na bhi ho, logout phir bhi hoga
+      }
     }
-          await LocalDbService.instance.clearUser();
-
+    await LocalDbService.instance.clearUser();
     await _auth.signOut();
-
-
-
-    // TODO (SQLite): local user bhi hata dein
-    // await LocalDbService.instance.clearUser();
   }
 
   // ---------------- LOGIN CHECK ----------------
-  /// Firebase Auth login ko khud yaad rakhta hai, app restart ke baad bhi.
+  /// Firebase Auth aur SQLite, dono mein ek hi user hona chahiye
   Future<bool> isLoggedIn() async {
     final firebaseUser = _auth.currentUser;
-    // TODO (SQLite): local user bhi check karein, jaise:
-    // final localUser = await LocalDbService.instance.getUser();
-    // return firebaseUser != null && localUser?.uid == firebaseUser.uid;
-    return firebaseUser != null;
+    if (firebaseUser == null) return false;
+    final localUser = await LocalDbService.instance.getUser();
+    return localUser?.uid == firebaseUser.uid;
   }
 
   // ---------------- PASSWORD RESET ----------------

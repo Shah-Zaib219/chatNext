@@ -27,10 +27,9 @@ class LocalDbService {
           uid TEXT PRIMARY KEY,
           name TEXT NOT NULL, 
           email TEXT NOT NULL,
-          isOline INTEGER NOT NULL,
-          createdAT INTEGER NOT NULL,
-          lastSeen INTEGER NOT NULL,
-          
+          isOnline INTEGER NOT NULL,
+          createdAt INTEGER NOT NULL,
+          lastSeen INTEGER NOT NULL
           )
           '''
           ),
@@ -44,7 +43,7 @@ Future<void> saveUser(UserModel user) async{
   final db=await database;
   final map=user.toMap();
 
-  map['isOnlie']=user.isOnline?1:0;
+  map['isOnline']=user.isOnline?1:0;
 await db.transaction((txn) async {
   await txn.delete(_table);
   await txn.insert(_table, map);
@@ -54,6 +53,17 @@ await db.transaction((txn) async {
 
 
 
+
+// Get Data (koi user saved na ho to null)
+
+Future<UserModel?> getUser() async{
+  final db=await database;
+  final rows=await db.query(_table, limit: 1);
+  return rows.isEmpty ? null : UserModel.fromMap(rows.first);
+}
+
+
+// Clear Data (logout)
 
 Future<void> clearUser() async{
   final db=await database;
