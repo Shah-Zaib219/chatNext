@@ -9,6 +9,7 @@
 
 import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
+import 'package:chat_nest/modules/chat/chat_controller.dart';
 import 'package:chat_nest/modules/chat/new_chat_view.dart';
 import 'package:chat_nest/modules/chat_detail/chat_detail_view.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
@@ -20,22 +21,19 @@ class ChatView extends StatelessWidget {
   const ChatView({super.key});
 
   // static: dummy chats instead of ChatController.visibleChats
-  static const List<Map<String, dynamic>> dummyChats = [
-    {'name': 'Ali Khan', 'message': 'See you tomorrow!', 'time': '3:45 PM', 'unread': 2, 'online': true},
-    {'name': 'Ayesha Malik', 'message': 'You: Thanks for the notes', 'time': '1:10 PM', 'unread': 0, 'online': false},
-    {'name': 'Hamza Raza', 'message': 'typing...', 'time': '11:02 AM', 'unread': 1, 'online': true},
-    {'name': 'Sara Ahmed', 'message': 'Okay, done 👍', 'time': 'Yesterday', 'unread': 0, 'online': false},
-  ];
+  
 
   @override
   Widget build(BuildContext context) {
+    final controller =Get.put(ChatController());
+
     return Scaffold(
       appBar: AppBar(title: const Text('Chats')),
       body: ListView.separated(
-        itemCount: dummyChats.length,
+        itemCount: controller.dummyChats.length,
         separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
         itemBuilder: (context, i) {
-          final chat = dummyChats[i];
+          final chat = controller.dummyChats[i];
           final String name = chat['name'];
           final int unread = chat['unread'];
           final bool isTyping = chat['message'] == 'typing...';

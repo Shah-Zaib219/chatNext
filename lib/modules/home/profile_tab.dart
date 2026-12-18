@@ -11,6 +11,7 @@ import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
 import 'package:chat_nest/app/routes/app_routes.dart';
 import 'package:chat_nest/data/services/auth_service.dart';
+import 'package:chat_nest/modules/home/home_controller.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -19,12 +20,12 @@ class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
 
   // static: dummy profile instead of HomeController.profile
-  static const String name = 'Demo User';
-  static const String email = 'demo@chatnest.com';
-  static const String uid = 'demo-user-id-123';
+ 
 
   @override
   Widget build(BuildContext context) {
+
+    final controller =Get.find<HomeController>();
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
@@ -34,9 +35,9 @@ class ProfileTab extends StatelessWidget {
             child: UserAvatar(initial: 'D', radius: 44, isOnline: true),
           ),
           const SizedBox(height: 16),
-          const Center(child: Text(name, style: AppTextStyles.heading)),
+           Center(child: Text(controller.name, style: AppTextStyles.heading)),
           const SizedBox(height: 4),
-          const Center(child: Text(email, style: AppTextStyles.caption)),
+           Center(child: Text(controller.email, style: AppTextStyles.caption)),
           const SizedBox(height: 32),
           Card(
             elevation: 0,
@@ -47,10 +48,10 @@ class ProfileTab extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const ListTile(
+                 ListTile(
                   leading: Icon(Icons.badge_outlined),
                   title: Text('User ID'),
-                  subtitle: Text(uid, style: AppTextStyles.caption),
+                  subtitle: Text(controller.uid, style: AppTextStyles.caption),
                 ),
                 const Divider(height: 0),
                 ListTile(

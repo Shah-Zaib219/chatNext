@@ -8,26 +8,28 @@
 // ============================================================
 
 import 'package:chat_nest/modules/chat/chat_view.dart';
+import 'package:chat_nest/modules/home/home_controller.dart';
 import 'package:chat_nest/modules/home/profile_tab.dart';
 import 'package:chat_nest/modules/notifications/notifications_view.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class HomeView extends StatefulWidget {
-  const HomeView({super.key});
 
-  @override
-  State<HomeView> createState() => _HomeViewState();
-}
 
-class _HomeViewState extends State<HomeView> {
-  int tabIndex = 0; // static: local state instead of HomeController
-  final int totalUnread = 3; // static: dummy unread count
+class HomeView extends StatelessWidget {
+   // static: local state instead of HomeController
+  // static: dummy unread coun
+
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+  final controller=Get.find<HomeController>();
+
+    return  Obx(
+      ()=>
+     Scaffold(
       body: IndexedStack(
-        index: tabIndex,
+        index: controller.tabIndex.value,
         children: const [
           ChatView(),
           NotificationsView(),
@@ -35,8 +37,8 @@ class _HomeViewState extends State<HomeView> {
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: tabIndex,
-        onTap: (i) => setState(() => tabIndex = i),
+        currentIndex: controller.tabIndex.value,
+        onTap: controller.changeTab ,
         items: [
           const BottomNavigationBarItem(
             icon: Icon(Icons.chat_bubble_outline),
@@ -45,8 +47,8 @@ class _HomeViewState extends State<HomeView> {
           ),
           BottomNavigationBarItem(
             icon: Badge(
-              isLabelVisible: totalUnread > 0,
-              label: Text('$totalUnread'),
+              isLabelVisible: controller.totalUnread > 0,
+              label: Text('${controller.totalUnread}'),
               child: const Icon(Icons.notifications_outlined),
             ),
             activeIcon: const Icon(Icons.notifications),
@@ -59,6 +61,7 @@ class _HomeViewState extends State<HomeView> {
           ),
         ],
       ),
+     )
     );
   }
 }

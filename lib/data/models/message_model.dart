@@ -1,21 +1,29 @@
 class MessageModel {
-
-
-  final String id;
-  final String senderId;
-  final String text;
-  final DateTime createdAt;
-  final bool isSeen;
-  final bool isDeleted;
-
-
+  String id;
+  String senderId;
+  String text;
+  DateTime time;
+  bool seen;
+  bool deleted;
 MessageModel({
   required this.id,
   required this.senderId,
-  required this.text,
-  required this.createdAt,
-  required this.isSeen,
-  required this.isDeleted,
+  required this.text, 
+  required this.time,
+  required this.seen,
+  required this.deleted
 });
+
+
+
+factory MessageModel.fromMap(String id, Map map){
+  return MessageModel(id: id,
+  senderId: map['senderId']??'',
+  text: map['text']??'',
+  time: DateTime.fromMicrosecondsSinceEpoch(map['time']??0),
+  seen: map['seen']??false,
+  deleted: map['deleted']??false
+  );
+}
 
 }

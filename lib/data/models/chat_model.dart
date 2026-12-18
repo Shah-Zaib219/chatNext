@@ -1,29 +1,33 @@
 class ChatModel {
   final String id;
-  final List<String> members;
+  final String otherId;
   final String lastMessage;
   final String lastSenderId;
-  final DateTime lastMessageTime;
+  final DateTime time;
   final Map<String, int> unread;
   final Map<String, bool> typing;
 
-    ChatModel({
-      required this.id,
-      required this.members, 
-      required this.lastMessage,
-      required this.lastSenderId,
-      required this.lastMessageTime,
-      required this.unread,
-      required this.typing,
-    });
+  ChatModel({
+    required this.id,
+    required this.otherId,
+    required this.lastMessage,
+    required this.lastSenderId,
+    required this.time,
+    required this.unread,
+    required this.typing,
+  });
 
-String otherUserId(String myId)=>
-members.firstWhere((id)=>id!=myId, orElse: ()=>'');
+  ///Map
 
-
-
-
-
-
-
+  factory ChatModel.fromMap(String id, Map map) {
+    return ChatModel(
+      id: id,
+      otherId: map['otherId'] ?? '',
+      lastMessage: map['lastMessage'] ?? '',
+      lastSenderId: map['lastSenderId'] ?? '',
+      time: DateTime.fromMicrosecondsSinceEpoch(map['time'] ?? 0),
+      unread: map['unread'] ?? 0,
+      typing: map['typing'] ?? false,
+    );
+  }
 }

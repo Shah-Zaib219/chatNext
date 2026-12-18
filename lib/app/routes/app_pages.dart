@@ -4,6 +4,7 @@ import 'package:chat_nest/modules/auth/login/login_controller.dart';
 import 'package:chat_nest/modules/auth/login/login_view.dart';
 import 'package:chat_nest/modules/auth/signup/signup_controller.dart';
 import 'package:chat_nest/modules/auth/signup/signup_view.dart';
+import 'package:chat_nest/modules/home/home_controller.dart';
 import 'package:chat_nest/modules/home/home_view.dart';
 import 'package:chat_nest/modules/splash/splash_controller.dart';
 import 'package:chat_nest/modules/splash/splash_view.dart';
@@ -31,7 +32,8 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.home,
-      page: () => const HomeView(),
+      page: () =>  HomeView(),
+      binding: BindingsBuilder(()=>Get.lazyPut(()=>HomeController()))
     ),
   ];
 }
