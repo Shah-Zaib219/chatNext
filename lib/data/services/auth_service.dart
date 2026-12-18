@@ -3,155 +3,105 @@ import 'package:chat_nest/data/services/local_db_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// Firebase Auth + Firestore ka saara kaam yahan hai.
-/// Controllers sirf is class ko call karte hain.
+// Signup, login, logout aur login check.
+// Har function static hai: AuthService.login(...) se seedha call karein.
 class AuthService {
-  AuthService._();
-  static final AuthService instance = AuthService._();
-
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final CollectionReference<Map<String, dynamic>> _usersRef =
-      FirebaseFirestore.instance.collection('users');
-
-  /// Abhi logged in user ka uid (logged out ho to null)
-  String? get currentUid => _auth.currentUser?.uid;
+  static final auth = FirebaseAuth.instance;
+  static final usersRef = FirebaseFirestore.instance.collection('users');
 
   // ---------------- SIGNUP ----------------
-  Future<UserModel> signUp({
+  static Future<void> signUp({
     required String name,
     required String email,
     required String password,
   }) async {
     // 1. Firebase Auth mein account banao
-    final cred = await _auth.createUserWithEmailAndPassword(
+    final result = await auth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
-    final uid = cred.user!.uid;
-    await cred.user!.updateDisplayName(name);
+    final uid = result.user!.uid;
 
     // 2. User ka data Firestore mein save karo: users/<uid>
-    final now = DateTime.now();
     final user = UserModel(
       uid: uid,
       name: name,
       email: email,
       isOnline: true,
-      createdAt: now,
-      lastSeen: now,
+      createdAt: DateTime.now(),
+      lastSeen: DateTime.now(),
     );
-    await _usersRef.doc(uid).set(user.toMap());
+    await usersRef.doc(uid).set(user.toMap());
 
-    // 3. SQLite mein bhi save karo
-    await LocalDbService.instance.saveUser(user);
-    return user;
+    // 3. Phone ke SQLite mein bhi save karo
+    await LocalDbService.saveUser(user);
   }
 
   // ---------------- LOGIN ----------------
-  Future<UserModel> login({
+  static Future<void> login({
     required String email,
     required String password,
   }) async {
     // 1. Firebase Auth se login
-    final cred = await _auth.signInWithEmailAndPassword(
+    final result = await auth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
-    final uid = cred.user!.uid;
+    final uid = result.user!.uid;
 
     // 2. Firestore se user ka data lao
-    final doc = await _usersRef.doc(uid).get();
-    final now = DateTime.now();
+    final doc = await usersRef.doc(uid).get();
     UserModel user;
-    if (doc.exists && doc.data() != null) {
+    if (doc.exists) {
       user = UserModel.fromMap(doc.data()!);
-      await _usersRef.doc(uid).update({
-        'isOnline': true,
-        'lastSeen': now.millisecondsSinceEpoch,
-      });
     } else {
-      // Purana account jiska document nahi bana: ab bana do
+      // Purana account jis ka Firestore data nahi bana tha
       user = UserModel(
         uid: uid,
-        name: cred.user!.displayName ?? '',
-        email: cred.user!.email ?? email,
+        name: result.user!.displayName ?? 'User',
+        email: email,
         isOnline: true,
-        createdAt: now,
-        lastSeen: now,
+        createdAt: DateTime.now(),
+        lastSeen: DateTime.now(),
       );
-      await _usersRef.doc(uid).set(user.toMap());
     }
 
-    // 3. SQLite mein bhi save karo
-    await LocalDbService.instance.saveUser(user);
-    return user;
+    // 3. Online kar ke Firestore aur SQLite dono mein save karo
+    user.isOnline = true;
+    user.lastSeen = DateTime.now();
+    await usersRef.doc(uid).set(user.toMap());
+    await LocalDbService.saveUser(user);
   }
 
   // ---------------- LOGOUT ----------------
-  Future<void> logout() async {
-    final uid = currentUid;
+  static Future<void> logout() async {
+    final uid = auth.currentUser?.uid;
     if (uid != null) {
       try {
-        // Internet na ho to 3 second baad aage barho, logout na ruke
-        await _usersRef.doc(uid).update({
+        // Offline likho. Internet na ho to 3 second baad chhor do.
+        await usersRef.doc(uid).update({
           'isOnline': false,
           'lastSeen': DateTime.now().millisecondsSinceEpoch,
         }).timeout(const Duration(seconds: 3));
-      } catch (_) {
-        // Status update na bhi ho, logout phir bhi hoga
+      } catch (e) {
+        // Offline na likha ja sake tab bhi logout hona chahiye
       }
     }
-    await LocalDbService.instance.clearUser();
-    await _auth.signOut();
+    await LocalDbService.clearUser();
+    await auth.signOut();
   }
 
   // ---------------- LOGIN CHECK ----------------
-  /// Firebase Auth aur SQLite, dono mein ek hi user hona chahiye
-  Future<bool> isLoggedIn() async {
-    final firebaseUser = _auth.currentUser;
-    if (firebaseUser == null) return false;
-    final localUser = await LocalDbService.instance.getUser();
-    return localUser?.uid == firebaseUser.uid;
+  // Firebase aur SQLite dono mein wahi user ho to logged in hai
+  static Future<bool> isLoggedIn() async {
+    final firebaseUser = auth.currentUser;
+    final localUser = await LocalDbService.getUser();
+    if (firebaseUser == null || localUser == null) return false;
+    return firebaseUser.uid == localUser.uid;
   }
 
   // ---------------- PASSWORD RESET ----------------
-  Future<void> sendPasswordReset(String email) {
-    return _auth.sendPasswordResetEmail(email: email);
-  }
-
-  /// Firebase ke error codes ko simple message mein badlo
-  String errorMessage(Object e) {
-    if (e is FirebaseAuthException) {
-      switch (e.code) {
-        case 'email-already-in-use':
-          return 'Yeh email pehle se registered hai';
-        case 'invalid-email':
-          return 'Email sahi nahi hai';
-        case 'weak-password':
-          return 'Password kam az kam 6 characters ka ho';
-        case 'user-not-found':
-        case 'wrong-password':
-        case 'invalid-credential':
-          return 'Email ya password ghalat hai';
-        case 'network-request-failed':
-          return 'Internet connection check karein';
-        case 'too-many-requests':
-          return 'Bohat zyada koshishein, thori der baad try karein';
-        case 'operation-not-allowed':
-          return 'Firebase mein Email/Password sign-in enable nahi';
-      }
-      return e.message ?? 'Kuch ghalat ho gaya';
-    }
-    // Firestore ke errors (FirebaseAuthException ke baad check karna zaroori)
-    if (e is FirebaseException) {
-      switch (e.code) {
-        case 'permission-denied':
-          return 'Firestore rules ne rok diya';
-        case 'unavailable':
-          return 'Internet connection check karein';
-      }
-      return e.message ?? 'Kuch ghalat ho gaya';
-    }
-    return 'Kuch ghalat ho gaya';
+  static Future<void> resetPassword(String email) async {
+    await auth.sendPasswordResetEmail(email: email);
   }
 }

@@ -13,9 +13,9 @@ class SignupController extends GetxController {
   final isLoading = false.obs;
   final hidePassword = true.obs;
 
-  final _authService = AuthService.instance;
-
-  void togglePassword() => hidePassword.value = !hidePassword.value;
+  void togglePassword() {
+    hidePassword.value = !hidePassword.value;
+  }
 
   String? validateName(String? value) {
     if (value == null || value.trim().isEmpty) return 'Name is required';
@@ -42,23 +42,24 @@ class SignupController extends GetxController {
 
   Future<void> signUp() async {
     if (!formKey.currentState!.validate()) return;
+
     isLoading.value = true;
     try {
-      // Auth + Firestore ka kaam AuthService karta hai
-      await _authService.signUp(
+      await AuthService.signUp(
         name: nameCtrl.text.trim(),
         email: emailCtrl.text.trim(),
         password: passwordCtrl.text,
       );
       Get.offAllNamed(AppRoutes.home);
     } catch (e) {
-      Get.snackbar('Signup failed', _authService.errorMessage(e));
-    } finally {
-      isLoading.value = false;
+      Get.snackbar('Signup failed', e.toString());
     }
+    isLoading.value = false;
   }
 
-  void goToLogin() => Get.back();
+  void goToLogin() {
+    Get.back();
+  }
 
   @override
   void onClose() {

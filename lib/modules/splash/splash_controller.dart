@@ -6,15 +6,19 @@ class SplashController extends GetxController {
   @override
   void onReady() {
     super.onReady();
-    _goNext();
+    goNext();
   }
 
-  Future<void> _goNext() async {
-    // Splash thori der dikhane ke liye
+  Future<void> goNext() async {
+    // Splash 2 second dikhao
     await Future.delayed(const Duration(seconds: 2));
 
     // Logged in hai to Home, warna Login
-    final loggedIn = await AuthService.instance.isLoggedIn();
-    Get.offAllNamed(loggedIn ? AppRoutes.home : AppRoutes.login);
+    final loggedIn = await AuthService.isLoggedIn();
+    if (loggedIn) {
+      Get.offAllNamed(AppRoutes.home);
+    } else {
+      Get.offAllNamed(AppRoutes.login);
+    }
   }
 }

@@ -8,15 +8,12 @@ class LoginController extends GetxController {
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
 
-  final isLoading = false.obs;
-  final hidePassword = true.obs;
+  final isLoading = false.obs; // button par loader
+  final hidePassword = true.obs; // password chhupa hua
 
-  final _authService = AuthService.instance;
-
-
-  
-
-  void togglePassword() => hidePassword.value = !hidePassword.value;
+  void togglePassword() {
+    hidePassword.value = !hidePassword.value;
+  }
 
   String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) return 'Email is required';
@@ -32,18 +29,18 @@ class LoginController extends GetxController {
 
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
+
     isLoading.value = true;
     try {
-      await _authService.login(
+      await AuthService.login(
         email: emailCtrl.text.trim(),
         password: passwordCtrl.text,
       );
       Get.offAllNamed(AppRoutes.home); // back dabane par login wapas na aaye
     } catch (e) {
-      Get.snackbar('Login failed', _authService.errorMessage(e));
-    } finally {
-      isLoading.value = false;
+      Get.snackbar('Login failed', e.toString());
     }
+    isLoading.value = false;
   }
 
   Future<void> forgotPassword() async {
@@ -53,14 +50,16 @@ class LoginController extends GetxController {
       return;
     }
     try {
-      await _authService.sendPasswordReset(email);
+      await AuthService.resetPassword(email);
       Get.snackbar('Email sent', 'Password reset link email par bhej diya');
     } catch (e) {
-      Get.snackbar('Error', _authService.errorMessage(e));
+      Get.snackbar('Error', e.toString());
     }
   }
 
-  void goToSignup() => Get.toNamed(AppRoutes.signup);
+  void goToSignup() {
+    Get.toNamed(AppRoutes.signup);
+  }
 
   @override
   void onClose() {

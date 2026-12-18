@@ -59,7 +59,7 @@ class ProfileTab extends StatelessWidget {
                       style: TextStyle(color: AppColors.error)),
                   // Firebase se logout, phir Login screen
                   onTap: () async {
-                    await AuthService.instance.logout();
+                    await AuthService.logout();
                     Get.offAllNamed(AppRoutes.login);
                   },
                 ),
