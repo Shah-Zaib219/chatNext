@@ -1,46 +1,83 @@
+import 'dart:async';
+
+import 'package:chat_nest/app/routes/app_routes.dart';
 import 'package:chat_nest/data/models/user_model.dart';
+import 'package:chat_nest/data/services/auth_service.dart';
 import 'package:chat_nest/data/services/local_db_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
-class HomeController extends GetxController {
+class HomeController extends GetxController with WidgetsBindingObserver{
   // TODO: write the code from document section 6.5
 
   final tabIndex = 0.obs;
   final int totalUnread = 8;
-  UserModel? profile;
- String name = '';
- String email = '';
-   String uid = '';
-  @override
-  void onInit() {
-    super.onInit();
-    loadProfile();
-  }
+ 
+ final profile=Rxn<UserModel>();
+ String myId='';
+ StreamSubscription? profileListner;
 
-  // SQLite se user lao aur uska sara data print karo
-  Future<void> loadProfile() async {
-    profile = await LocalDbService.getUser();
-    if (profile == null) {
-      print('No user found in local DB');
-        name = 'profile';
-  email = 'demo@chatnest.com';
-    uid = 'demo-user-id-123';
-      return;
+@override
+void onInit(){
+  super.onInit();
+  myId=FirebaseAuth.instance.currentUser!.uid;
+  WidgetsBinding.instance.addObserver(this);
+
+  loadProfile();
+  setOnline(true);
+}
+
+
+
+Future<void> loadProfile() async{
+  profile.value=await LocalDbService.getUser();
+  profileListner=FirebaseFirestore.instance.collection('users').doc(myId).snapshots().listen((doc){
+    if(doc.exists){
+    
+      profile.value=UserModel.fromMap(doc.data()!);
     }
-    uid=profile!.uid;
-    print('uid: ${profile!.uid}');
-    name=profile!.name;
-    print('name: ${profile!.name}');
-    email=profile!.email;
-    print('email: ${profile!.email}');
-    print('isOnline: ${profile!.isOnline}');
-    print('createdAt: ${profile!.createdAt}');
-    print('lastSeen: ${profile!.lastSeen}');
-    print('initial: ${profile!.initial}');
+  });
+
+
+
+}
+
+
+void setOnline(bool online){
+  FirebaseFirestore.instance.collection('users').doc(myId).update({
+    'isOnline': online,
+    'lastSeen': DateTime.now().millisecondsSinceEpoch,
+  });
+
+}
+
+
+ @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if(state==AppLifecycleState.resumed){
+      setOnline(true);
+    }else if(state==AppLifecycleState.paused){
+      setOnline(false);
+    }
+    // TODO: implement didChangeAppLifecycleState
+    super.didChangeAppLifecycleState(state);
   }
 
-
-  
+  void confirmLogout(){
+    Get.defaultDialog(
+      title: "Log Out",
+      middleText: "Are you sure you want to log out?",
+      textConfirm: 'Log out',
+      textCancel: 'Cancel',
+      onConfirm: ()async{
+        Get.back();
+        await AuthService.logout();
+        Get.offAndToNamed(AppRoutes.login);
+      }
+    );
+  }
 
 
 
@@ -48,4 +85,10 @@ class HomeController extends GetxController {
   void changeTab(int index) {
     tabIndex.value = index;
   }
+
+  @override
+  void onClose(){
+    WidgetsBinding.instance.removeObserver(this);
+    profileListner?.cancel();
+    super.onClose();  }
 }

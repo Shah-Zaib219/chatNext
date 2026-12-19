@@ -25,19 +25,26 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final controller =Get.find<HomeController>();
+    final controller = Get.find<HomeController>();
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
-      body: ListView(
+      // Obx rebuilds this part whenever controller.profile changes
+      body: Obx(() {
+        final user = controller.profile.value;
+        // Profile is loaded async, so it is null for a moment at startup
+        if (user == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Center(
-            child: UserAvatar(initial: 'D', radius: 44, isOnline: true),
+          Center(
+            child: UserAvatar(initial: user.initial, radius: 44, isOnline: true),
           ),
           const SizedBox(height: 16),
-           Center(child: Text(controller.name, style: AppTextStyles.heading)),
+           Center(child: Text(user.name, style: AppTextStyles.heading)),
           const SizedBox(height: 4),
-           Center(child: Text(controller.email, style: AppTextStyles.caption)),
+           Center(child: Text(user.email, style: AppTextStyles.caption)),
           const SizedBox(height: 32),
           Card(
             elevation: 0,
@@ -51,7 +58,7 @@ class ProfileTab extends StatelessWidget {
                  ListTile(
                   leading: Icon(Icons.badge_outlined),
                   title: Text('User ID'),
-                  subtitle: Text(controller.uid, style: AppTextStyles.caption),
+                  subtitle: Text(user.uid, style: AppTextStyles.caption),
                 ),
                 const Divider(height: 0),
                 ListTile(
@@ -60,15 +67,15 @@ class ProfileTab extends StatelessWidget {
                       style: TextStyle(color: AppColors.error)),
                   // Firebase se logout, phir Login screen
                   onTap: () async {
-                    await AuthService.logout();
-                    Get.offAllNamed(AppRoutes.login);
+                    controller.confirmLogout();
                   },
                 ),
               ],
             ),
           ),
         ],
-      ),
+      );
+      }),
     );
   }
 }
