@@ -9,81 +9,103 @@
 
 import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
+import 'package:chat_nest/app/utils/helpers.dart';
 import 'package:chat_nest/modules/chat/chat_controller.dart';
-import 'package:chat_nest/modules/chat/new_chat_view.dart';
 import 'package:chat_nest/modules/chat_detail/chat_detail_view.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Chats tab (static demo data)
+/// Chats tab
 class ChatView extends StatelessWidget {
   const ChatView({super.key});
 
-  // static: dummy chats instead of ChatController.visibleChats
-  
-
   @override
   Widget build(BuildContext context) {
-    final controller =Get.put(ChatController());
+    final controller = Get.put(ChatController());
 
     return Scaffold(
       appBar: AppBar(title: const Text('Chats')),
-      body: ListView.separated(
-        itemCount: controller.dummyChats.length,
-        separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
-        itemBuilder: (context, i) {
-          final chat = controller.dummyChats[i];
-          final String name = chat['name'];
-          final int unread = chat['unread'];
-          final bool isTyping = chat['message'] == 'typing...';
-          return ListTile(
-            onTap: () => Get.to(() => ChatDetailView(name: name)),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            leading: UserAvatar(initial: name[0], isOnline: chat['online']),
-            title: Text(name, style: AppTextStyles.title.copyWith(fontSize: 16)),
-            subtitle: Text(
-              chat['message'],
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: isTyping ? AppColors.secondary : AppColors.textSecondary,
-                fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  chat['time'],
-                  style: AppTextStyles.caption.copyWith(
-                    color: unread > 0 ? AppColors.primary : AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                if (unread > 0)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text('$unread',
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 12)),
-                  ),
-              ],
-            ),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (controller.chats.isEmpty) {
+          return const Center(
+            child: Text('No chats yet', style: AppTextStyles.caption),
           );
-        },
-      ),
+        }
+        return ListView.separated(
+          itemCount: controller.chats.length,
+          separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
+          itemBuilder: (context, i) {
+            final chat = controller.chats[i];
+
+            // chat ke doosre user ko users list mein se dhoondo
+            final user = controller.users
+                .firstWhereOrNull((u) => u.uid == chat.otherId);
+            if (user == null) return const SizedBox.shrink();
+
+            final int unread = chat.unread[controller.myId] ?? 0;
+            final bool isTyping = chat.typing[chat.otherId] ?? false;
+            final String message = isTyping
+                ? 'typing...'
+                : chat.lastSenderId == controller.myId
+                    ? 'You: ${chat.lastMessage}'
+                    : chat.lastMessage;
+
+            return ListTile(
+              onTap: () => Get.to(() => ChatDetailView(name: user.name)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              leading: UserAvatar(initial: user.initial, isOnline: user.isOnline),
+              title: Text(user.name,
+                  style: AppTextStyles.title.copyWith(fontSize: 16)),
+              subtitle: Text(
+                message,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color:
+                      isTyping ? AppColors.secondary : AppColors.textSecondary,
+                  fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+              trailing: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    formatChatTime(chat.time),
+                    style: AppTextStyles.caption.copyWith(
+                      color: unread > 0
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (unread > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text('$unread',
+                          style: const TextStyle(
+                              color: Colors.white, fontSize: 12)),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      }),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textOnPrimary,
-        onPressed: () => Get.to(() => const NewChatView()),
+        onPressed: controller.goToNewChat,
         child: const Icon(Icons.edit_outlined),
       ),
     );

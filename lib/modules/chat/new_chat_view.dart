@@ -9,6 +9,8 @@
 
 import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
+import 'package:chat_nest/app/utils/helpers.dart';
+import 'package:chat_nest/modules/chat/chat_controller.dart';
 import 'package:chat_nest/modules/chat_detail/chat_detail_view.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
@@ -19,16 +21,11 @@ class NewChatView extends StatelessWidget {
   const NewChatView({super.key});
 
   // static: dummy users instead of ChatController.filteredUsers
-  static const List<Map<String, dynamic>> dummyUsers = [
-    {'name': 'Ali Khan', 'status': 'online', 'online': true},
-    {'name': 'Ayesha Malik', 'status': 'last seen today at 1:15 PM', 'online': false},
-    {'name': 'Hamza Raza', 'status': 'online', 'online': true},
-    {'name': 'Sara Ahmed', 'status': 'last seen yesterday at 9:30 PM', 'online': false},
-    {'name': 'Usman Tariq', 'status': 'last seen 25 min ago', 'online': false},
-  ];
+
 
   @override
   Widget build(BuildContext context) {
+    final controller =Get.find<ChatController>();
     return Scaffold(
       appBar: AppBar(title: const Text('New chat')),
       body: Column(
@@ -43,25 +40,26 @@ class NewChatView extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              itemCount: dummyUsers.length,
-              itemBuilder: (context, i) {
-                final user = dummyUsers[i];
-                final String name = user['name'];
-                final bool online = user['online'];
-                return ListTile(
-                  leading: UserAvatar(initial: name[0], isOnline: online),
-                  title: Text(name,
-                      style: AppTextStyles.title.copyWith(fontSize: 16)),
-                  subtitle: Text(
-                    user['status'],
-                    style: AppTextStyles.caption.copyWith(
-                      color: online ? AppColors.online : AppColors.textSecondary,
+            child: Obx(
+              () => ListView.builder(
+                itemCount: controller.users.length,
+                itemBuilder: (context, i) {
+                  final user = controller.users[i];
+                  final bool online = user.isOnline;
+                  return ListTile(
+                    leading: UserAvatar(initial: user.initial, isOnline: online),
+                    title: Text(user.name,
+                        style: AppTextStyles.title.copyWith(fontSize: 16)),
+                    subtitle: Text(
+                      online ? 'online' : formatLastSeen(user.lastSeen),
+                      style: AppTextStyles.caption.copyWith(
+                        color: online ? AppColors.online : AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  onTap: () => Get.off(() => ChatDetailView(name: name)),
-                );
-              },
+                    onTap: () => Get.off(() => ChatDetailView(name: user.name)),
+                  );
+                },
+              ),
             ),
           ),
         ],

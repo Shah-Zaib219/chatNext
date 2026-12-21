@@ -25,9 +25,10 @@ class ChatModel {
       otherId: map['otherId'] ?? '',
       lastMessage: map['lastMessage'] ?? '',
       lastSenderId: map['lastSenderId'] ?? '',
-      time: DateTime.fromMicrosecondsSinceEpoch(map['time'] ?? 0),
-      unread: map['unread'] ?? 0,
-      typing: map['typing'] ?? false,
+      time: DateTime.fromMillisecondsSinceEpoch(map['time'] ?? 0),
+      // Firebase se Map<Object?, Object?> aata hai, isko sahi type mein badlo
+      unread: Map<String, int>.from(map['unread'] ?? {}),
+      typing: Map<String, bool>.from(map['typing'] ?? {}),
     );
   }
 }
