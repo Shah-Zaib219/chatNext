@@ -20,7 +20,7 @@ factory MessageModel.fromMap(String id, Map map){
   return MessageModel(id: id,
   senderId: map['senderId']??'',
   text: map['text']??'',
-  time: DateTime.fromMicrosecondsSinceEpoch(map['time']??0),
+  time: DateTime.fromMillisecondsSinceEpoch(map['time']??0),
   seen: map['seen']??false,
   deleted: map['deleted']??false
   );

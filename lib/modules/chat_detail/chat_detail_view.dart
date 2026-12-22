@@ -9,8 +9,10 @@
 
 import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
+import 'package:chat_nest/modules/chat_detail/chat_detail_controller.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Messages screen (static demo data)
 class ChatDetailView extends StatelessWidget {
@@ -29,6 +31,7 @@ class ChatDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller=Get.put(ChatDetailController());
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -140,6 +143,7 @@ class ChatDetailView extends StatelessWidget {
   }
 
   Widget _input() {
+    final controller=Get.put(ChatDetailController());
     return SafeArea(
       child: Container(
         color: AppColors.surface,
@@ -160,7 +164,9 @@ class ChatDetailView extends StatelessWidget {
               backgroundColor: AppColors.primary,
               child: IconButton(
                 icon: const Icon(Icons.send_rounded, color: Colors.white),
-                onPressed: () {}, // static: does nothing yet
+                onPressed: () {
+                  controller.send;
+                }, // static: does nothing yet
               ),
             ),
           ],

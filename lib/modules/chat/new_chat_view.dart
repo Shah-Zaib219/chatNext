@@ -56,7 +56,7 @@ class NewChatView extends StatelessWidget {
                         color: online ? AppColors.online : AppColors.textSecondary,
                       ),
                     ),
-                    onTap: () => Get.off(() => ChatDetailView(name: user.name)),
+                    onTap: () => Get.off(() => ChatDetailView(name: user.name), arguments: user),
                   );
                 },
               ),
