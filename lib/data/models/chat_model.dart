@@ -4,8 +4,8 @@ class ChatModel {
   final String lastMessage;
   final String lastSenderId;
   final DateTime time;
-  final Map<String, int> unread;
-  final Map<String, bool> typing;
+  final int unread; // mere liye kitne naye messages
+  final bool typing; // doosra user type kar raha hai?
 
   ChatModel({
     required this.id,
@@ -26,9 +26,8 @@ class ChatModel {
       lastMessage: map['lastMessage'] ?? '',
       lastSenderId: map['lastSenderId'] ?? '',
       time: DateTime.fromMillisecondsSinceEpoch(map['time'] ?? 0),
-      // Firebase se Map<Object?, Object?> aata hai, isko sahi type mein badlo
-      unread: Map<String, int>.from(map['unread'] ?? {}),
-      typing: Map<String, bool>.from(map['typing'] ?? {}),
+      unread: map['unread'] ?? 0,
+      typing: map['typing'] ?? false,
     );
   }
 }

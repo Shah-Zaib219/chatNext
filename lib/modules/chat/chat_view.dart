@@ -46,8 +46,8 @@ class ChatView extends StatelessWidget {
                 .firstWhereOrNull((u) => u.uid == chat.otherId);
             if (user == null) return const SizedBox.shrink();
 
-            final int unread = chat.unread[controller.myId] ?? 0;
-            final bool isTyping = chat.typing[chat.otherId] ?? false;
+            final int unread = chat.unread;
+            final bool isTyping = chat.typing;
             final String message = isTyping
                 ? 'typing...'
                 : chat.lastSenderId == controller.myId
@@ -55,7 +55,8 @@ class ChatView extends StatelessWidget {
                     : chat.lastMessage;
 
             return ListTile(
-              onTap: () => Get.to(() => ChatDetailView(name: user.name)),
+              onTap: () => Get.to(() => const ChatDetailView(),
+                  arguments: user),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               leading: UserAvatar(initial: user.initial, isOnline: user.isOnline),

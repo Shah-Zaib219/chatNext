@@ -58,6 +58,8 @@ void listenToMessages(){
       }
     list.sort((a,b)=>b.time.compareTo(a.time));
     messages.value=list;
+    // print(messages.value);
+
     isLoding.value=false;
     markAsSeen();
     });
@@ -73,12 +75,25 @@ void listentoTyping(){
 
 void listenToOtherUser(){}
 
-void markAsSeen(){}
+void markAsSeen(){
+  final updates=<String, dynamic>{};
+  for(final msg in messages){
+    if(msg.senderId!=myId && !msg.seen){
+      updates['chats/$chatId/messages/${msg.id}/seen']=true;
+    }
+  }
+
+  if(updates.isEmpty) return;
+  updates['userChats/$myId/$chatId/unread']=0;
+  FirebaseDatabase.instance.ref().update(updates);
+
+}
 
 
 
 
 Future<void> send() async{
+  print("send button clicked");
   final text=msgCtrl.text.trim();
   if(text.isEmpty) return;
   msgCtrl.clear();
@@ -89,7 +104,7 @@ Future<void> send() async{
   final db=FirebaseDatabase.instance.ref();
   final messageId=db.child('chats/$chatId/messages').push().key!;
   final now=DateTime.now().millisecondsSinceEpoch;
-print(text);
+print("message is $text");
   await db.update({
     'chats/$chatId/messages/$messageId':{
       'senderId': myId,
@@ -98,10 +113,35 @@ print(text);
       'seen': false,
       'deleted': false,
 
-    }
+    },
+
+    //Meri chat ki rows
+      'userChats/$myId/$chatId/otherId': otherId,
+      'userChats/$myId/$chatId/lastMessage' : text,
+      'userChats/$myId/$chatId/lastSenderId' :myId,
+      'userChats/$myId/$chatId/time': now,
+
+    //Next person ki chat ki rows
+    'userChats/$otherId/$chatId/otherId': myId,
+    'userChats/$otherId/$chatId/lastMessage': text,
+    'userChats/$otherId/$chatId/lastSenderId': myId,
+    'userChats/$otherId/$chatId/time':now,
+    'userChats/$otherId/$chatId/unread': ServerValue.increment(1),
+    'userChats/$otherId/$chatId/typing':false,
+
+
   });
 
 
+}
+
+@override
+void onClose(){
+  messageListener?.cancel();
+  typingListener?.cancel();
+  userListner?.cancel();
+  msgCtrl.dispose();
+  super.onClose();
 }
 
 }
