@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:chat_nest/data/models/message_model.dart';
 import 'package:chat_nest/data/models/user_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -40,6 +42,20 @@ listenToMessages();
 listentoTyping();
 listenToOtherUser();
 }
+void onTextChanged(String value) {
+  final typing = value.trim().isNotEmpty;
+
+  hasText.value = typing;
+
+  if (iAmTyping == typing) return;
+
+  iAmTyping = typing;
+
+  FirebaseDatabase.instance
+      .ref('userChats/${otherUser.value.uid}/$chatId/typing')
+      .set(typing);
+}
+
 
 String makeChatId(String a, String b){
   if(a.compareTo(b)<0) return '${a}_$b';
@@ -70,10 +86,17 @@ void listenToMessages(){
 
 }
 void listentoTyping(){
+  typingListener=FirebaseDatabase.instance.ref('userChats/$myId/$chatId/typing').onValue.listen((event){
+    otherTyping.value=event.snapshot.value==true;
+  });
 
 }
 
-void listenToOtherUser(){}
+void listenToOtherUser(){
+  userListner=FirebaseFirestore.instance.collection('user').doc(otherUser.value.uid).snapshots().listen((doc){
+    otherUser.value=UserModel.fromMap(doc.data()!);
+  });
+}
 
 void markAsSeen(){
   final updates=<String, dynamic>{};
@@ -128,6 +151,15 @@ print("message is $text");
     'userChats/$otherId/$chatId/time':now,
     'userChats/$otherId/$chatId/unread': ServerValue.increment(1),
     'userChats/$otherId/$chatId/typing':false,
+
+
+    'notification/$otherId/${messageId}_$myId':{
+      'senderId': myId,
+      
+      'receiverId': otherId,
+      'text': text,
+      'read': false
+    }
 
 
   });

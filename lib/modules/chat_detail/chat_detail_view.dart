@@ -13,7 +13,7 @@ class ChatDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller=Get.put(ChatDetailController());
+    final controller = Get.put(ChatDetailController());
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -22,7 +22,10 @@ class ChatDetailView extends StatelessWidget {
           return Row(
             children: [
               UserAvatar(
-                  initial: user.initial, isOnline: user.isOnline, radius: 18),
+                initial: user.initial,
+                isOnline: user.isOnline,
+                radius: 18,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -30,9 +33,13 @@ class ChatDetailView extends StatelessWidget {
                   children: [
                     Text(user.name, style: AppTextStyles.title),
                     Text(
-                      user.isOnline ? 'online' : formatLastSeen(user.lastSeen),
+                      controller.otherTyping.value
+                          ? 'Typing...'
+                          : user.isOnline
+                          ? 'Online'
+                          : formatLastSeen(user.lastSeen),
                       style: AppTextStyles.caption.copyWith(
-                        color: user.isOnline
+                        color: controller.otherTyping.value || user.isOnline
                             ? AppColors.online
                             : AppColors.textSecondary,
                       ),
@@ -61,8 +68,10 @@ class ChatDetailView extends StatelessWidget {
       final list = controller.messages;
       if (list.isEmpty) {
         return Center(
-          child: Text('Say hi to ${controller.otherUser.value.name} 👋',
-              style: AppTextStyles.caption),
+          child: Text(
+            'Say hi to ${controller.otherUser.value.name} 👋',
+            style: AppTextStyles.caption,
+          ),
         );
       }
       return ListView.builder(
@@ -72,8 +81,8 @@ class ChatDetailView extends StatelessWidget {
         itemBuilder: (context, i) {
           final msg = list[i];
           // date chip above the first message of each day
-          final showDate = i == list.length - 1 ||
-              !isSameDay(msg.time, list[i + 1].time);
+          final showDate =
+              i == list.length - 1 || !isSameDay(msg.time, list[i + 1].time);
           return Column(
             children: [
               if (showDate) _dateChip(formatDayLabel(msg.time)),
@@ -91,8 +100,9 @@ class ChatDetailView extends StatelessWidget {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints:
-            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
         margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 12),
         padding: const EdgeInsets.fromLTRB(12, 8, 10, 6),
         decoration: BoxDecoration(
@@ -108,16 +118,21 @@ class ChatDetailView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(msg.deleted ? 'This message was deleted' : msg.text,
-                style: TextStyle(
-                    fontSize: 15,
-                    color: isMe ? AppColors.textOnPrimary : AppColors.textPrimary)),
+            Text(
+              msg.deleted ? 'This message was deleted' : msg.text,
+              style: TextStyle(
+                fontSize: 15,
+                color: isMe ? AppColors.textOnPrimary : AppColors.textPrimary,
+              ),
+            ),
             const SizedBox(height: 3),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(formatTime(msg.time),
-                    style: TextStyle(fontSize: 11, color: timeColor)),
+                Text(
+                  formatTime(msg.time),
+                  style: TextStyle(fontSize: 11, color: timeColor),
+                ),
                 if (isMe) ...[
                   const SizedBox(width: 4),
                   Icon(
@@ -144,8 +159,10 @@ class ChatDetailView extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AppColors.border),
         ),
-        child: Text(label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
       ),
     );
   }
@@ -160,6 +177,7 @@ class ChatDetailView extends StatelessWidget {
             Expanded(
               child: TextField(
                 controller: controller.msgCtrl,
+                onChanged: controller.onTextChanged,
                 minLines: 1,
                 maxLines: 5,
                 textCapitalization: TextCapitalization.sentences,
