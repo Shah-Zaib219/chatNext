@@ -1,6 +1,7 @@
 import 'package:chat_nest/app/routes/app_pages.dart';
 import 'package:chat_nest/app/routes/app_routes.dart';
 import 'package:chat_nest/app/theme/app_theme.dart';
+import 'package:chat_nest/data/services/notification_service.dart';
 import 'package:chat_nest/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ Future<void>  main() async{
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await NotificationService.init();
   runApp(const ChatNest());
 }
   class ChatNest extends StatelessWidget {

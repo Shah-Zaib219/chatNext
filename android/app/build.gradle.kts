@@ -9,10 +9,12 @@ plugins {
 
 android {
     namespace = "com.example.chat_nest"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications ko 37 chahiye
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications ke liye zaroori
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -45,6 +47,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

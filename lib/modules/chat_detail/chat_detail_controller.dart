@@ -93,7 +93,7 @@ void listentoTyping(){
 }
 
 void listenToOtherUser(){
-  userListner=FirebaseFirestore.instance.collection('user').doc(otherUser.value.uid).snapshots().listen((doc){
+  userListner=FirebaseFirestore.instance.collection('users').doc(otherUser.value.uid).snapshots().listen((doc){
     otherUser.value=UserModel.fromMap(doc.data()!);
   });
 }
@@ -103,6 +103,7 @@ void markAsSeen(){
   for(final msg in messages){
     if(msg.senderId!=myId && !msg.seen){
       updates['chats/$chatId/messages/${msg.id}/seen']=true;
+      updates['notifications/$myId/${msg.id}_${msg.senderId}/read']=true;
     }
   }
 
@@ -153,11 +154,12 @@ print("message is $text");
     'userChats/$otherId/$chatId/typing':false,
 
 
-    'notification/$otherId/${messageId}_$myId':{
+    'notifications/$otherId/${messageId}_$myId':{
       'senderId': myId,
       
       'receiverId': otherId,
       'text': text,
+      'time': now,
       'read': false
     }
 

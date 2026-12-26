@@ -1,5 +1,6 @@
 import 'package:chat_nest/data/models/user_model.dart';
 import 'package:chat_nest/data/services/local_db_service.dart';
+import 'package:chat_nest/data/services/notification_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -23,6 +24,9 @@ class AuthService {
     final uid = result.user!.uid;
 
     // 2. User ka data Firestore mein save karo: users/<uid>
+final  token= await NotificationService.generateToken();
+print("FCM TOken: $token");
+
     final user = UserModel(
       uid: uid,
       name: name,
@@ -30,6 +34,7 @@ class AuthService {
       isOnline: true,
       createdAt: DateTime.now(),
       lastSeen: DateTime.now(),
+      fcmToken: token ?? '',
     );
     await usersRef.doc(uid).set(user.toMap());
 
@@ -51,6 +56,7 @@ class AuthService {
 
     // 2. Firestore se user ka data lao
     final doc = await usersRef.doc(uid).get();
+    final token = await NotificationService.generateToken();
     UserModel user;
     if (doc.exists) {
       user = UserModel.fromMap(doc.data()!);
@@ -63,12 +69,15 @@ class AuthService {
         isOnline: true,
         createdAt: DateTime.now(),
         lastSeen: DateTime.now(),
+        fcmToken: token ?? '',
       );
     }
 
     // 3. Online kar ke Firestore aur SQLite dono mein save karo
     user.isOnline = true;
     user.lastSeen = DateTime.now();
+    // Is phone ka naya token. Na mile to purana hi rehne do.
+    if (token != null) user.fcmToken = token;
     await usersRef.doc(uid).set(user.toMap());
     await LocalDbService.saveUser(user);
   }
@@ -81,6 +90,7 @@ class AuthService {
         // Offline likho. Internet na ho to 3 second baad chhor do.
         await usersRef.doc(uid).update({
           'isOnline': false,
+          'fcmToken': '', // logout ke baad is phone par notification na aaye
           'lastSeen': DateTime.now().millisecondsSinceEpoch,
         }).timeout(const Duration(seconds: 3));
       } catch (e) {

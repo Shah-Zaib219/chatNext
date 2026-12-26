@@ -4,6 +4,7 @@ import 'package:chat_nest/app/routes/app_routes.dart';
 import 'package:chat_nest/data/models/user_model.dart';
 import 'package:chat_nest/data/services/auth_service.dart';
 import 'package:chat_nest/data/services/local_db_service.dart';
+import 'package:chat_nest/data/services/notification_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
@@ -27,6 +28,14 @@ void onInit(){
 
   loadProfile();
   setOnline(true);
+  NotificationService.generateAndSaveToken();
+}
+
+@override
+void onReady(){
+  super.onReady();
+  // App notification par tap se khuli ho to us ki chat kholo
+  NotificationService.openLaunchNotification();
 }
 
 

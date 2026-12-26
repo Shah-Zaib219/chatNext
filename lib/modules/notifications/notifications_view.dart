@@ -1,19 +1,22 @@
+import 'package:chat_nest/app/theme/app_color.dart';
 import 'package:chat_nest/app/theme/app_text_styles.dart';
 import 'package:chat_nest/app/utils/helpers.dart';
 import 'package:chat_nest/modules/chat/chat_controller.dart';
 import 'package:chat_nest/modules/chat_detail/chat_detail_view.dart';
+import 'package:chat_nest/modules/notifications/notifications_controller.dart';
 import 'package:chat_nest/widgets/custom_widgets/user_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Chats that have unread messages for me (live, from ChatController)
+/// My latest notifications (live, from NotificationsController)
 class NotificationsView extends StatelessWidget {
   const NotificationsView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // same controller as the Chats tab (Get.put returns the existing one)
-    final controller = Get.put(ChatController());
+    final controller = Get.put(NotificationsController());
+    // same controller as the Chats tab, used to find the sender's name
+    final chatController = Get.put(ChatController());
 
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
@@ -21,34 +24,38 @@ class NotificationsView extends StatelessWidget {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
-        final users = controller.users.toList();
-        final list = controller.chats.where((c) => c.unread > 0).toList();
+        final users = chatController.users.toList();
+        final list = controller.notifications.toList();
         if (list.isEmpty) {
           return const Center(
-            child: Text('No new messages', style: AppTextStyles.caption),
+            child: Text('No notifications yet', style: AppTextStyles.caption),
           );
         }
         return ListView.separated(
           itemCount: list.length,
           separatorBuilder: (_, _) => const Divider(height: 0, indent: 80),
           itemBuilder: (context, i) {
-            final chat = list[i];
-            final user = users.firstWhereOrNull((u) => u.uid == chat.otherId);
+            final item = list[i];
+            final user = users.firstWhereOrNull((u) => u.uid == item.senderId);
             if (user == null) return const SizedBox.shrink();
-            final count = chat.unread;
             return ListTile(
               leading:
                   UserAvatar(initial: user.initial, isOnline: user.isOnline),
               title: Text(
-                '$count new message${count > 1 ? 's' : ''} from ${user.name}',
-                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+                'New message from ${user.name}',
+                style: AppTextStyles.body.copyWith(
+                  fontWeight: item.read ? FontWeight.w400 : FontWeight.w600,
+                ),
               ),
-              subtitle: Text(chat.lastMessage,
+              subtitle: Text(item.text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption),
-              trailing: Text(formatChatTime(chat.time),
-                  style: AppTextStyles.caption),
+              trailing: Text(formatChatTime(item.time),
+                  style: AppTextStyles.caption.copyWith(
+                    color:
+                        item.read ? AppColors.textSecondary : AppColors.primary,
+                  )),
               onTap: () =>
                   Get.to(() => const ChatDetailView(), arguments: user),
             );

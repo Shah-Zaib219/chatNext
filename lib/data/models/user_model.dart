@@ -6,6 +6,7 @@ class UserModel {
   bool isOnline;
   DateTime createdAt;
   DateTime lastSeen;
+  String fcmToken;
 
   UserModel({
     required this.uid,
@@ -14,6 +15,7 @@ class UserModel {
     required this.isOnline,
     required this.createdAt,
     required this.lastSeen,
+    required this.fcmToken
   });
 
   // Naam ka pehla harf, avatar mein dikhane ke liye
@@ -31,6 +33,7 @@ class UserModel {
       'isOnline': isOnline,
       'createdAt': createdAt.millisecondsSinceEpoch,
       'lastSeen': lastSeen.millisecondsSinceEpoch,
+      'fcmToken': fcmToken
     };
   }
 
@@ -44,6 +47,7 @@ class UserModel {
       isOnline: map['isOnline'] == true || map['isOnline'] == 1,
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['createdAt'] ?? 0),
       lastSeen: DateTime.fromMillisecondsSinceEpoch(map['lastSeen'] ?? 0),
+      fcmToken: map['fcmToken']?? '',
     );
   }
 }

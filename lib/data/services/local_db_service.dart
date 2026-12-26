@@ -14,7 +14,7 @@ class LocalDbService {
     final path = join(await getDatabasesPath(), 'chat_nest.db');
     _db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute(
           'CREATE TABLE users ('
@@ -23,8 +23,15 @@ class LocalDbService {
           'email TEXT, '
           'isOnline INTEGER, '
           'createdAt INTEGER, '
-          'lastSeen INTEGER)',
+          'lastSeen INTEGER, '
+          'fcmToken TEXT)',
         );
+      },
+      // Purane version wale phones mein fcmToken column add karo
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE users ADD COLUMN fcmToken TEXT');
+        }
       },
     );
     return _db!;

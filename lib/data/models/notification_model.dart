@@ -21,7 +21,7 @@ factory NotificationModel.fromMap(String id, Map map){
   senderId: map['senderId']??'',
   receiverId: map['receiverId']??'',
   text: map['text']??'',
-  time: DateTime.fromMicrosecondsSinceEpoch(map['time']??0),
+  time: DateTime.fromMillisecondsSinceEpoch(map['time']??0),
   read: map['read'] ?? false,
   );
 
