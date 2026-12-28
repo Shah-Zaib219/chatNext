@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C82FF"/>
+      <stop offset="0.5" stop-color="#2F6BFF"/>
+      <stop offset="1" stop-color="#1E4FD8"/>
+    </linearGradient>
+    <clipPath id="bowl"><path d="M322 502 H702 C702 616 622 672 512 672 C402 672 322 616 322 502 Z"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- chat bubble with tail -->
+  <path fill="#FFFFFF" d="M378 224 H646 A160 160 0 0 1 806 384 V584 A160 160 0 0 1 646 744 H470 L346 838 C332 849 314 839 314 822 V731 A160 160 0 0 1 218 584 V384 A160 160 0 0 1 378 224 Z"/>
+  <!-- eggs, also the three typing dots -->
+  <g>
+    <ellipse cx="404" cy="456" rx="54" ry="70" fill="#12B5A6" transform="rotate(-10 404 456)"/>
+    <ellipse cx="620" cy="456" rx="54" ry="70" fill="#2F6BFF" transform="rotate(10 620 456)"/>
+    <ellipse cx="512" cy="430" rx="58" ry="76" fill="#FFB020"/>
+  </g>
+  <!-- nest -->
+  <path fill="#1E3A8A" d="M322 502 H702 C702 616 622 672 512 672 C402 672 322 616 322 502 Z"/>
+  <g clip-path="url(#bowl)" fill="none" stroke="#6E9BFF" stroke-width="15" stroke-linecap="round">
+    <path d="M300 540 Q512 640 724 540"/>
+    <path d="M330 600 Q512 690 694 600"/>
+  </g>
+  <path d="M308 502 H716" stroke="#1E3A8A" stroke-width="38" stroke-linecap="round"/>
+</svg>

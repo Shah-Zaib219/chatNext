@@ -3,6 +3,7 @@
 //
 // Chalane ke liye:  cd server  ->  npm install (sirf pehli dafa)  ->  npm start
 // Jab tak yeh chal raha hai tab tak push jayegi. Band: Ctrl+C
+// Windows login par khud background mein chalta hai: dekhein background.js
 
 const fs = require('fs');
 const path = require('path');
@@ -10,6 +11,7 @@ const { initializeApp, cert } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
+const { takeLock } = require('./lock');
 
 const DATABASE_URL =
   'https://sv-batch-1-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -68,6 +70,8 @@ async function sendPush(receiverId, item) {
 }
 
 async function main() {
+  await takeLock();
+
   // Jo notifications pehle se hain un ki push dobara nahi bhejni
   const old = new Set();
   const snapshot = await notificationsRef.once('value');
