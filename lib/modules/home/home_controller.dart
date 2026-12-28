@@ -11,10 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController with WidgetsBindingObserver{
-  // TODO: write the code from document section 6.5
-
   final tabIndex = 0.obs;
-  final int totalUnread = 8;
  
  final profile=Rxn<UserModel>();
  String myId='';
@@ -41,13 +38,16 @@ void onReady(){
 
 
 Future<void> loadProfile() async{
-  profile.value=await LocalDbService.getUser();
   profileListner=FirebaseFirestore.instance.collection('users').doc(myId).snapshots().listen((doc){
     if(doc.exists){
     
       profile.value=UserModel.fromMap(doc.data()!);
     }
-  });
+  }, onError: (Object e) => debugPrint('Profile error: $e'));
+
+  // Internet se aane tak phone wala data dikhao
+  final saved=await LocalDbService.getUser();
+  profile.value??=saved;
 
 
 
@@ -58,7 +58,7 @@ void setOnline(bool online){
   FirebaseFirestore.instance.collection('users').doc(myId).update({
     'isOnline': online,
     'lastSeen': DateTime.now().millisecondsSinceEpoch,
-  });
+  }).catchError((Object e) => debugPrint('Online status error: $e'));
 
 }
 
@@ -70,11 +70,11 @@ void setOnline(bool online){
     }else if(state==AppLifecycleState.paused){
       setOnline(false);
     }
-    // TODO: implement didChangeAppLifecycleState
     super.didChangeAppLifecycleState(state);
   }
 
   void confirmLogout(){
+    Get.closeAllSnackbars(); // warna dialog ke button pehle snackbar band karte hain
     Get.defaultDialog(
       title: "Log Out",
       middleText: "Are you sure you want to log out?",
@@ -83,7 +83,7 @@ void setOnline(bool online){
       onConfirm: ()async{
         Get.back();
         await AuthService.logout();
-        Get.offAndToNamed(AppRoutes.login);
+        Get.offAllNamed(AppRoutes.login);
       }
     );
   }

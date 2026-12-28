@@ -5,7 +5,8 @@ bool isSameDay(DateTime a, DateTime b) {
 
 // Kal ki date hai?
 bool isYesterday(DateTime date) {
-  final yesterday = DateTime.now().subtract(const Duration(days: 1));
+  final now = DateTime.now();
+  final yesterday = DateTime(now.year, now.month, now.day - 1);
   return isSameDay(date, yesterday);
 }
 

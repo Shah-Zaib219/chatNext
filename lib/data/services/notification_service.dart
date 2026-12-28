@@ -1,7 +1,7 @@
+import 'package:chat_nest/app/routes/app_routes.dart';
 import 'package:chat_nest/data/models/user_model.dart';
 import 'package:chat_nest/firebase_options.dart';
 import 'package:chat_nest/modules/chat_detail/chat_detail_controller.dart';
-import 'package:chat_nest/modules/chat_detail/chat_detail_view.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -165,8 +165,8 @@ class NotificationService {
           await Future.delayed(const Duration(milliseconds: 50));
         }
       }
-      Get.to(
-        () => const ChatDetailView(),
+      Get.toNamed(
+        AppRoutes.chat,
         arguments: UserModel.fromMap(doc.data()!),
       );
     } catch (e) {
@@ -188,7 +188,6 @@ class NotificationService {
       // register() returns an installation ID, not an FCM token, so keep getToken().
       // ignore: deprecated_member_use
       final token = await _messaging.getToken();
-      if (kDebugMode) debugPrint('FCM token: $token');
       return token;
     } catch (e) {
       debugPrint('FCM token error: $e');

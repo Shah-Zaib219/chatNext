@@ -1,6 +1,5 @@
 import 'package:chat_nest/data/models/user_model.dart';
 import 'package:chat_nest/data/services/local_db_service.dart';
-import 'package:chat_nest/data/services/notification_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -24,9 +23,8 @@ class AuthService {
     final uid = result.user!.uid;
 
     // 2. User ka data Firestore mein save karo: users/<uid>
-final  token= await NotificationService.generateToken();
-print("FCM TOken: $token");
-
+    // (fcmToken Home khulne par save hota hai, taake permission ka sawal signup na roke)
+    await result.user!.updateDisplayName(name);
     final user = UserModel(
       uid: uid,
       name: name,
@@ -34,7 +32,7 @@ print("FCM TOken: $token");
       isOnline: true,
       createdAt: DateTime.now(),
       lastSeen: DateTime.now(),
-      fcmToken: token ?? '',
+      fcmToken: '',
     );
     await usersRef.doc(uid).set(user.toMap());
 
@@ -56,7 +54,6 @@ print("FCM TOken: $token");
 
     // 2. Firestore se user ka data lao
     final doc = await usersRef.doc(uid).get();
-    final token = await NotificationService.generateToken();
     UserModel user;
     if (doc.exists) {
       user = UserModel.fromMap(doc.data()!);
@@ -69,15 +66,13 @@ print("FCM TOken: $token");
         isOnline: true,
         createdAt: DateTime.now(),
         lastSeen: DateTime.now(),
-        fcmToken: token ?? '',
+        fcmToken: '',
       );
     }
 
     // 3. Online kar ke Firestore aur SQLite dono mein save karo
     user.isOnline = true;
     user.lastSeen = DateTime.now();
-    // Is phone ka naya token. Na mile to purana hi rehne do.
-    if (token != null) user.fcmToken = token;
     await usersRef.doc(uid).set(user.toMap());
     await LocalDbService.saveUser(user);
   }

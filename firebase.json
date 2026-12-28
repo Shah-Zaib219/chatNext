@@ -1,1 +1,42 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"sv-batch-1","appId":"1:926475929224:android:b784dcdacbffb48347013d","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"sv-batch-1","configurations":{"android":"1:926475929224:android:b784dcdacbffb48347013d","web":"1:926475929224:web:c528634faf70f5a647013d"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "sv-batch-1",
+          "appId": "1:926475929224:android:b784dcdacbffb48347013d",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "sv-batch-1",
+          "configurations": {
+            "android": "1:926475929224:android:b784dcdacbffb48347013d",
+            "web": "1:926475929224:web:c528634faf70f5a647013d"
+          }
+        }
+      }
+    }
+  },
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "database": {
+      "port": 9000
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

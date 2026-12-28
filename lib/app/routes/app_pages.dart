@@ -4,8 +4,12 @@ import 'package:chat_nest/modules/auth/login/login_controller.dart';
 import 'package:chat_nest/modules/auth/login/login_view.dart';
 import 'package:chat_nest/modules/auth/signup/signup_controller.dart';
 import 'package:chat_nest/modules/auth/signup/signup_view.dart';
+import 'package:chat_nest/modules/chat/chat_controller.dart';
+import 'package:chat_nest/modules/chat_detail/chat_detail_controller.dart';
+import 'package:chat_nest/modules/chat_detail/chat_detail_view.dart';
 import 'package:chat_nest/modules/home/home_controller.dart';
 import 'package:chat_nest/modules/home/home_view.dart';
+import 'package:chat_nest/modules/notifications/notifications_controller.dart';
 import 'package:chat_nest/modules/splash/splash_controller.dart';
 import 'package:chat_nest/modules/splash/splash_view.dart';
 import 'package:get/get.dart';
@@ -32,8 +36,20 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.home,
-      page: () =>  HomeView(),
-      binding: BindingsBuilder(()=>Get.lazyPut(()=>HomeController()))
+      page: () => const HomeView(),
+      binding: BindingsBuilder(() {
+        Get.put(ChatController());
+        Get.put(NotificationsController());
+        Get.put(HomeController());
+      }),
+    ),
+    // Chat screen: arguments mein doosre user ka UserModel dein
+    GetPage(
+      name: AppRoutes.chat,
+      page: () => const ChatDetailView(),
+      binding: BindingsBuilder(() {
+        Get.put(ChatDetailController());
+      }),
     ),
   ];
 }

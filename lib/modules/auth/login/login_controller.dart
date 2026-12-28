@@ -1,4 +1,6 @@
 import 'package:chat_nest/app/routes/app_routes.dart';
+import 'package:chat_nest/app/utils/error_messages.dart';
+import 'package:chat_nest/app/utils/validators.dart';
 import 'package:chat_nest/data/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,17 +17,9 @@ class LoginController extends GetxController {
     hidePassword.value = !hidePassword.value;
   }
 
-  String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Email is required';
-    if (!GetUtils.isEmail(value.trim())) return 'Enter a valid email';
-    return null;
-  }
+  String? validateEmail(String? value) => Validators.email(value);
 
-  String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
-    if (value.length < 6) return 'Minimum 6 characters';
-    return null;
-  }
+  String? validatePassword(String? value) => Validators.password(value);
 
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
@@ -38,22 +32,22 @@ class LoginController extends GetxController {
       );
       Get.offAllNamed(AppRoutes.home); // back dabane par login wapas na aaye
     } catch (e) {
-      Get.snackbar('Login failed', e.toString());
+      Get.snackbar('Login failed', friendlyError(e));
     }
     isLoading.value = false;
   }
 
   Future<void> forgotPassword() async {
     final email = emailCtrl.text.trim();
-    if (!GetUtils.isEmail(email)) {
-      Get.snackbar('Email', 'Pehle apna email likhein');
+    if (Validators.email(email) != null) {
+      Get.snackbar('Email', 'Enter your email address first');
       return;
     }
     try {
       await AuthService.resetPassword(email);
-      Get.snackbar('Email sent', 'Password reset link email par bhej diya');
+      Get.snackbar('Email sent', 'Check your inbox for the password reset link');
     } catch (e) {
-      Get.snackbar('Error', e.toString());
+      Get.snackbar('Error', friendlyError(e));
     }
   }
 

@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "chats": {
+      "$chatId": {
+        ".read": "auth != null && ($chatId.beginsWith(auth.uid + '_') || $chatId.endsWith('_' + auth.uid))",
+        "messages": {
+          "$messageId": {
+            ".write": "auth != null && newData.exists() && ($chatId.beginsWith(auth.uid + '_') || $chatId.endsWith('_' + auth.uid))",
+            ".validate": "newData.hasChildren(['senderId', 'text', 'time', 'seen', 'deleted'])",
+            "senderId": {
+              ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === auth.uid"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000 && (newData.val() === data.val() || newData.parent().child('senderId').val() === auth.uid)"
+            },
+            "time": {
+              ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+            },
+            "seen": {
+              ".validate": "newData.isBoolean()"
+            },
+            "deleted": {
+              ".validate": "newData.isBoolean() && (newData.val() === data.val() || newData.parent().child('senderId').val() === auth.uid)"
+            },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "userChats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$chatId": {
+          ".write": "auth != null && ($chatId === auth.uid + '_' + $uid || $chatId === $uid + '_' + auth.uid || (auth.uid === $uid && ($chatId.beginsWith(auth.uid + '_') || $chatId.endsWith('_' + auth.uid))))",
+          "otherId": { ".validate": "newData.isString()" },
+          "lastMessage": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+          "lastSenderId": { ".validate": "newData.isString()" },
+          "time": { ".validate": "newData.isNumber()" },
+          "unread": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "typing": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && (auth.uid === $uid || $id.endsWith('_' + auth.uid))",
+          "senderId": { ".validate": "newData.isString() && $id.endsWith('_' + newData.val())" },
+          "receiverId": { ".validate": "newData.val() === $uid" },
+          "text": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+          "time": { ".validate": "newData.isNumber()" },
+          "read": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

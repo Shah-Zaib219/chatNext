@@ -1,4 +1,6 @@
 import 'package:chat_nest/app/routes/app_routes.dart';
+import 'package:chat_nest/app/utils/error_messages.dart';
+import 'package:chat_nest/app/utils/validators.dart';
 import 'package:chat_nest/data/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,28 +19,14 @@ class SignupController extends GetxController {
     hidePassword.value = !hidePassword.value;
   }
 
-  String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Name is required';
-    if (value.trim().length < 3) return 'Minimum 3 characters';
-    return null;
-  }
+  String? validateName(String? value) => Validators.name(value);
 
-  String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Email is required';
-    if (!GetUtils.isEmail(value.trim())) return 'Enter a valid email';
-    return null;
-  }
+  String? validateEmail(String? value) => Validators.email(value);
 
-  String? validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required';
-    if (value.length < 6) return 'Minimum 6 characters';
-    return null;
-  }
+  String? validatePassword(String? value) => Validators.password(value);
 
-  String? validateConfirm(String? value) {
-    if (value != passwordCtrl.text) return 'Passwords do not match';
-    return null;
-  }
+  String? validateConfirm(String? value) =>
+      Validators.confirmPassword(value, passwordCtrl.text);
 
   Future<void> signUp() async {
     if (!formKey.currentState!.validate()) return;
@@ -52,13 +40,14 @@ class SignupController extends GetxController {
       );
       Get.offAllNamed(AppRoutes.home);
     } catch (e) {
-      Get.snackbar('Signup failed', e.toString());
+      Get.snackbar('Signup failed', friendlyError(e));
     }
     isLoading.value = false;
   }
 
   void goToLogin() {
-    Get.back();
+    // Get.back() snackbar khula ho to sirf snackbar band karta hai
+    Get.key.currentState?.pop();
   }
 
   @override
